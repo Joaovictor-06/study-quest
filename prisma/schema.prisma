@@ -1,0 +1,184 @@
+// Study Quest — esquema do banco de dados (Prisma 7 + PostgreSQL no Neon)
+// A URL de conexão fica em prisma7.config.ts (lida do .env), não aqui.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums (valores fixos aceitos pelo banco) ----------
+enum OrigemSessao {
+  CRONOMETRO
+  MANUAL
+}
+
+enum StatusSessao {
+  EM_ANDAMENTO
+  PAUSADA
+  FINALIZADA
+}
+
+enum CategoriaConquista {
+  INICIO
+  CONSISTENCIA
+  DEDICACAO
+}
+
+enum RaridadeConquista {
+  COMUM
+  INCOMUM
+  RARA
+  EPICA
+}
+
+enum TipoCriterio {
+  SESSOES_VALIDAS
+  MINUTOS_EM_UM_DIA
+  TEMPO_ACUMULADO
+  DIAS_ESTUDADOS
+  RETORNO_ESTUDO
+}
+
+// ---------- Usuário (provisório: o Better Auth vai completar) ----------
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  fusoHorario   String   @default("America/Sao_Paulo")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  disciplinas Disciplina[]
+  sessoes     Sessao[]
+  conquistas  UsuarioConquista[]
+  sessions    Session[]
+  accounts    Account[]
+
+  @@map("user")
+}
+
+// ---------- Disciplinas ----------
+model Disciplina {
+  id              String    @id @default(cuid())
+  usuarioId       String
+  nome            String
+  nomeNormalizado String
+  arquivadaEm     DateTime?
+  criadoEm        DateTime  @default(now())
+
+  usuario User     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  sessoes Sessao[]
+
+  @@unique([usuarioId, nomeNormalizado])
+  @@map("disciplinas")
+}
+
+// ---------- Sessões de estudo ----------
+model Sessao {
+  id                   String       @id @default(cuid())
+  usuarioId            String
+  disciplinaId         String
+  assunto              String?
+  descricao            String?
+  oQueAprendi          String?
+  origem               OrigemSessao
+  status               StatusSessao @default(EM_ANDAMENTO)
+  dataEstudo           DateTime     @db.Date
+  inicioEm             DateTime?
+  fimEm                DateTime?
+  pausadoEm            DateTime?
+  tempoPausadoSegundos Int          @default(0)
+  duracaoSegundos      Int          @default(0)
+  excluidoEm           DateTime?
+  criadoEm             DateTime     @default(now())
+  atualizadoEm         DateTime     @updatedAt
+
+  usuario    User       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  disciplina Disciplina @relation(fields: [disciplinaId], references: [id])
+
+  @@index([usuarioId, dataEstudo])
+  @@map("sessoes")
+}
+
+// ---------- Conquistas (catálogo) ----------
+model Conquista {
+  id            String             @id @default(cuid())
+  chave         String             @unique
+  nome          String
+  descricao     String
+  categoria     CategoriaConquista
+  raridade      RaridadeConquista
+  xp            Int
+  icone         String
+  tipoCriterio  TipoCriterio
+  valorCriterio Int
+  ativo         Boolean            @default(true)
+
+  usuarios UsuarioConquista[]
+
+  @@map("conquistas")
+}
+
+// ---------- Quem desbloqueou o quê ----------
+model UsuarioConquista {
+  usuarioId       String
+  conquistaId     String
+  dataDesbloqueio DateTime @default(now())
+
+  usuario   User      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  conquista Conquista @relation(fields: [conquistaId], references: [id])
+
+  @@id([usuarioId, conquistaId])
+  @@map("usuario_conquistas")
+}
+
+// ---------- Tabelas do Better Auth (login) ----------
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@map("verification")
+}
