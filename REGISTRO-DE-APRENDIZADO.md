@@ -7,12 +7,9 @@ Atualizado em: 27/12/2026
 
 ## Onde paramos
 
-- A função `editarSessaoManual` (lib/estudo.ts) e a validação `validarEdicaoSessaoManual` (lib/sessao-regras.ts) estão escritas.
-- **Falta:** a Server Action de edição (`app/dashboard/actions.ts`) e a tela para editar (botão "Editar" no histórico).
-- Depois: excluir sessão (exclusão lógica), tela de conquistas, histórico completo.
-- O cronômetro (iniciar, pausar, retomar, finalizar) foi gerado e ainda **não foi testado por você**.
-- Ainda precisa: trocar o `BETTER_AUTH_SECRET` (apareceu em prints) e conferir `.env*` no `.gitignore`.
-
+- Falta o formulário de edição dentro do componente EditarSessao (app/dashboard/editar-sessao.tsx) e o botão "Editar" no histórico.
+- Depois: excluir sessão, tela de conquistas e testar o cronômetro.
+ 
 ---
 
 ## 1. O que desenvolvemos
@@ -39,6 +36,9 @@ Atualizado em: 27/12/2026
 - Cronômetro com iniciar, pausar, retomar e finalizar.
 - Edição de sessão manual (parte do banco já escrita).
 
+- Edição de sessão: validação, função do banco e Server Action prontas; componente EditarSessao em andamento.
+- Projeto publicado no GitHub (repositório privado).
+
 ---
 
 ## 2. O que aprendi
@@ -54,6 +54,13 @@ Atualizado em: 27/12/2026
 - **Segurança de acesso:** buscar sempre filtrando por `usuarioId` para ninguém mexer na sessão de outro.
 - **Server Action:** função do servidor chamada por um formulário.
 - **`Suspense` no Next.js 16:** o que lê dados do usuário logado fica dentro de `<Suspense>`.
+
+
+- Git e GitHub: commit, push e a rotina add/commit/push.
+- .gitignore: por que .env nunca vai para o repositório.
+- Componente e props; estado com useState; retorno antecipado em componentes.
+- Erros do TypeScript: valor que pode ser null e como estreitá-lo com um if.
+
 
 ---
 

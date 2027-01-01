@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { editarSessaoAction, type EstadoEdicao } from "./actions";
 
 type Props = {
     sessao: {
@@ -16,7 +17,16 @@ type Props = {
 };
 
 export default function EditarSessao({ sessao, hoje, minimaData }: Props) {
-    const [ aberto, sertAberto] = useState(false);
+    const [ aberto, setAberto] = useState(false);
+
+    const [estado, acao, pendente] = useActionState<EstadoEdicao, FormData>(
+        editarSessaoAction,
+        {},
+    );
+
+    useEffect(() => {
+        if (estado.resultado) setAberto(false);
+        }, [estado.resultado]);           
 
     if (!aberto) {
         return (
@@ -27,11 +37,65 @@ export default function EditarSessao({ sessao, hoje, minimaData }: Props) {
     }
 
     return (
-        <div>
-            <p>O formulario de edicao vem aqui.</p>
-            <button type="button" className="botao-link" onClick={() => setAberto(false)}>
-                Cancelar
+        <form action ={acao} className="formulario">
+            <input type="hidden" name="sessaoId" value={sessao.id} />
+
+            <label className="campo">
+                Disciplina
+                <input name="disciplina" defaultValue={sessao.disciplina} required maxLength={60} />
+            </label>
+
+            <label className="campo">
+                Assunto
+                <input name="assunto" defaultValue={sessao.assunto ?? ""} maxLength={120}/>
+            </label>
+
+            <div className="linha-dupla">
+                <label className="campo">
+                    Minutos
+                    <input
+                        name="minutos"
+                        type="number"
+                        min={5}
+                        max={240}
+                        step={1}
+                        defaultValue={sessao.minutos}
+                        required
+                    />
+                </label>
+
+                <label className="campo">
+                    Data
+                    <input
+                        name="dataEstudo"
+                        type="date"
+                        defaultValue={sessao.dataEstudo}
+                        min={sessao.dataEstudo < minimaData ? sessao.dataEstudo : minimaData}
+                        max={hoje}
+                        required
+                    />  
+                </label>                   
+            </div>
+
+            <label className="campo">
+                 O que aprendi 
+                <textarea
+                    name="oQueAprendi"
+                    rows={3}
+                    maxLength={1000}
+                    defaultValue={sessao.oQueAprendi ?? ""}
+                />
+            </label>   
+            {estado.erro && <p className="erro">{estado.erro}</p>}
+
+            <div className="linha-dupla">
+            <button className="botao" disabled={pendente}>
+                {pendente ? "Salvando..." : "Salvar"}
             </button>
-        </div>
+            <button type="button" className="botao botao-sec" onClick={() => setAberto(false)}>
+                Cancelar 
+            </button>
+            </div> 
+        </form>
     );
 }

@@ -410,6 +410,8 @@ export async function carregarResumo(usuarioId: string, hoje: string) {
         take: 10,
         select: {
           id: true,
+          origem: true,
+          oQueAprendi: true,
           assunto: true,
           dataEstudo: true,
           duracaoSegundos: true,
@@ -440,6 +442,8 @@ export async function carregarResumo(usuarioId: string, hoje: string) {
     disciplinas: disciplinas.map((d) => d.nome),
     historico: historico.map((h) => ({
       id: h.id,
+      origem: h.origem,
+      oQueAprendi: h.oQueAprendi,
       disciplina: h.disciplina.nome,
       assunto: h.assunto,
       dataEstudo: deDataDoBanco(h.dataEstudo),

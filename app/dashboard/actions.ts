@@ -140,7 +140,7 @@ export async function editarSessaoAction(
     revalidatePath("/dashboard");
     return { resultado };
   }catch (e) {
-    console.error("Erroi ao editar sessao:", e);
+    console.error("Erro ao editar sessao:", e);
     return { erro: "Nao foi possivel salvar agora. Tente novamente."};
   }
 }
